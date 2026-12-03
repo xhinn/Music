@@ -2,10 +2,12 @@ package com.example.offlinemusic.player
 
 import android.app.PendingIntent
 import android.content.Intent
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.example.offlinemusic.MainActivity
 
+@UnstableApi
 class MusicService : MediaSessionService() {
     private var session: MediaSession? = null
 
