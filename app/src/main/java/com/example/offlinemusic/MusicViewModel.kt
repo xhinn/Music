@@ -10,6 +10,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -50,6 +51,7 @@ data class EqUi(
     val maxLevel: Int = 0,
 )
 
+@UnstableApi
 class MusicViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = MediaRepository(app)
     private val store = LocalStore(app)
