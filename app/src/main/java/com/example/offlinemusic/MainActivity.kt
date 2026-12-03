@@ -24,6 +24,7 @@ import com.example.offlinemusic.ui.MusicTheme
 import com.example.offlinemusic.ui.PermissionScreen
 import androidx.media3.common.util.UnstableApi
 
+@UnstableApi
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
