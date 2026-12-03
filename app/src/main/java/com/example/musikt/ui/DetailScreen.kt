@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -59,7 +60,7 @@ fun DetailScreen(vm: MusicViewModel, group: SongGroup, onBack: () -> Unit) {
         }
     }
     AppBackground(Modifier.pointerInput(Unit) { detectTapGestures { } }, tint = coverColors(group.name).first) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Column(Modifier.align(Alignment.TopCenter).widthIn(max = 760.dp).fillMaxSize().statusBarsPadding()) {
             IconButton(onBack, Modifier.padding(start = 8.dp, top = 4.dp)) { Icon(Icons.Rounded.ArrowBack, "Kembali") }
             LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 200.dp)) {
                 item {

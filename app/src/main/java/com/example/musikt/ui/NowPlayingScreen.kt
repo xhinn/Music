@@ -8,6 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -89,23 +92,7 @@ fun NowPlayingScreen(vm: MusicViewModel, onClose: () -> Unit) {
     // Sampul sedikit mengecil saat jeda dan membesar saat diputar.
     val coverScale by animateFloatAsState(if (ui.isPlaying) 1f else .9f, tween(350), label = "coverScale")
 
-    Box(
-        Modifier.fillMaxSize().background(Bg)
-            .drawBehind {
-                drawRect(
-                    Brush.radialGradient(
-                        listOf(glow.copy(alpha = .50f), Color.Transparent),
-                        center = Offset(size.width / 2, size.height * .20f), radius = size.width * 1.15f,
-                    ),
-                )
-            }
-            .pointerInput(Unit) { detectTapGestures { } },
-    ) {
-        Column(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                .verticalScroll(rememberScrollState()).padding(horizontal = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+    val header: @Composable () -> Unit = {
             Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.KeyboardArrowDown, "Tutup", Modifier.size(30.dp))
@@ -118,14 +105,17 @@ fun NowPlayingScreen(vm: MusicViewModel, onClose: () -> Unit) {
                 }
                 Spacer(Modifier.width(40.dp))
             }
-            Spacer(Modifier.height(14.dp))
-            Cover(
+    }
+    val coverBlock: @Composable (Modifier) -> Unit = { coverModifier ->
+        Cover(
                 song, song?.seed ?: "x", 32.dp,
-                Modifier.fillMaxWidth().aspectRatio(1f)
+                coverModifier.aspectRatio(1f)
                     .graphicsLayer { scaleX = coverScale; scaleY = coverScale }
                     .shadow(28.dp, RoundedCornerShape(32.dp), ambientColor = glow, spotColor = glow),
                 px = 700,
             )
+    }
+    val controls: @Composable () -> Unit = {
             Spacer(Modifier.height(30.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(end = 12.dp)) {
@@ -204,6 +194,48 @@ fun NowPlayingScreen(vm: MusicViewModel, onClose: () -> Unit) {
                 Text("Musik berhenti dalam ${it.asClock()}", fontSize = 12.sp, color = AccentSoft, textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 12.dp))
             }
             Spacer(Modifier.height(8.dp))
+    }
+
+    BoxWithConstraints(
+        Modifier.fillMaxSize().background(Bg)
+            .drawBehind {
+                drawRect(
+                    Brush.radialGradient(
+                        listOf(glow.copy(alpha = .50f), Color.Transparent),
+                        center = Offset(size.width / 2, size.height * .20f), radius = size.width * 1.15f,
+                    ),
+                )
+            }
+            .pointerInput(Unit) { detectTapGestures { } },
+    ) {
+        // Tablet landscape: sampul di kiri, kontrol di kanan. Lainnya: satu kolom di tengah.
+        val twoPane = maxWidth >= 700.dp && maxWidth > maxHeight
+        if (twoPane) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 48.dp)) {
+                header()
+                Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f).fillMaxHeight().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+                        coverBlock(Modifier.fillMaxWidth())
+                    }
+                    Spacer(Modifier.width(48.dp))
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                    ) { controls() }
+                }
+            }
+        } else {
+            Column(
+                Modifier.align(Alignment.TopCenter).widthIn(max = 520.dp).fillMaxSize()
+                    .statusBarsPadding().navigationBarsPadding()
+                    .verticalScroll(rememberScrollState()).padding(horizontal = 28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                header()
+                Spacer(Modifier.height(14.dp))
+                coverBlock(Modifier.fillMaxWidth())
+                controls()
+            }
         }
     }
     when (sheet) {

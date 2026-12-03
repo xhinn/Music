@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -135,5 +137,35 @@ fun MiniPlayer(ui: PlayerUi, onOpen: () -> Unit, onToggle: () -> Unit, onNext: (
         ) {
             Box(Modifier.fillMaxWidth(frac).fillMaxHeight().clip(CircleShape).background(AccentBrush))
         }
+    }
+}
+
+/** Navigasi samping untuk layar lebar (tablet): pengganti tab bar melayang. */
+@Composable
+fun SideRail(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxHeight().width(104.dp).background(Surface1)
+            .statusBarsPadding().navigationBarsPadding().padding(vertical = 24.dp, horizontal = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        RailItem(Icons.Rounded.Home, "Beranda", selected == 0) { onSelect(0) }
+        RailItem(Icons.Rounded.LibraryMusic, "Pustaka", selected == 1) { onSelect(1) }
+        RailItem(Icons.Rounded.Search, "Cari", selected == 2) { onSelect(2) }
+    }
+}
+
+@Composable
+private fun RailItem(icon: ImageVector, label: String, active: Boolean, onClick: () -> Unit) {
+    val tint by animateColorAsState(if (active) Color.White else NavIdle, label = "railTint")
+    Column(
+        Modifier.fillMaxWidth().height(72.dp)
+            .then(if (active) Modifier.clip(RoundedCornerShape(20.dp)).background(AccentBrush) else Modifier.clip(RoundedCornerShape(20.dp)))
+            .clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, label, Modifier.size(26.dp), tint = tint)
+        Text(label, Modifier.padding(top = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = tint, maxLines = 1)
     }
 }

@@ -6,9 +6,13 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -59,16 +63,39 @@ fun App(vm: MusicViewModel) {
     )
 
     CompositionLocalProvider(LocalNowPlaying provides nowPlaying) {
-        Box(Modifier.fillMaxSize()) {
-            AppBackground(tint = tint) {
-                when (tab) {
-                    0 -> HomeScreen(vm, onScan = vm::reload)
-                    1 -> LibraryScreen(vm, onScan = vm::reload, onOpenGroup = { group = it })
-                    else -> SearchScreen(vm, onOpenGroup = { group = it })
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            // Tablet / layar lebar: navigasi di samping, konten dibatasi lebarnya dan di tengah.
+            val wide = maxWidth >= 600.dp
+            val screens: @Composable () -> Unit = {
+                Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.align(Alignment.TopCenter).widthIn(max = 760.dp).fillMaxSize()) {
+                        when (tab) {
+                            0 -> HomeScreen(vm, onScan = vm::reload)
+                            1 -> LibraryScreen(vm, onScan = vm::reload, onOpenGroup = { group = it })
+                            else -> SearchScreen(vm, onOpenGroup = { group = it })
+                        }
+                    }
                 }
             }
-            group?.let { g -> DetailScreen(vm, g, onBack = { group = null }) }
-            Dock(vm, tab, onSelect = { tab = it; group = null }, onOpenPlayer = { showPlayer = true }, Modifier.align(Alignment.BottomCenter))
+            if (wide) {
+                Row(Modifier.fillMaxSize()) {
+                    SideRail(tab, onSelect = { tab = it; group = null })
+                    Box(Modifier.weight(1f).fillMaxHeight()) {
+                        AppBackground(tint = tint) { screens() }
+                        group?.let { g -> DetailScreen(vm, g, onBack = { group = null }) }
+                        Dock(
+                            vm, tab, onSelect = {}, onOpenPlayer = { showPlayer = true },
+                            Modifier.align(Alignment.BottomCenter).widthIn(max = 760.dp), showTabs = false,
+                        )
+                    }
+                }
+            } else {
+                Box(Modifier.fillMaxSize()) {
+                    AppBackground(tint = tint) { screens() }
+                    group?.let { g -> DetailScreen(vm, g, onBack = { group = null }) }
+                    Dock(vm, tab, onSelect = { tab = it; group = null }, onOpenPlayer = { showPlayer = true }, Modifier.align(Alignment.BottomCenter))
+                }
+            }
             AnimatedVisibility(showPlayer, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
                 NowPlayingScreen(vm, onClose = { showPlayer = false })
             }
@@ -79,14 +106,14 @@ fun App(vm: MusicViewModel) {
 /** Mini player + tab bar di atas gradien pudar, supaya daftar yang di-scroll tidak menimpa teks bar. */
 @UnstableApi
 @Composable
-private fun Dock(vm: MusicViewModel, tab: Int, onSelect: (Int) -> Unit, onOpenPlayer: () -> Unit, modifier: Modifier) {
+private fun Dock(vm: MusicViewModel, tab: Int, onSelect: (Int) -> Unit, onOpenPlayer: () -> Unit, modifier: Modifier, showTabs: Boolean = true) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     Column(
         modifier.fillMaxWidth().dockScrim().padding(top = 36.dp).navigationBarsPadding().padding(bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (ui.song != null) MiniPlayer(ui, onOpen = onOpenPlayer, onToggle = vm::togglePlay, onNext = vm::next)
-        FloatingBar(tab, onSelect)
+        if (showTabs) FloatingBar(tab, onSelect)
     }
 }
 
