@@ -1,4 +1,4 @@
-package com.example.offlinemusic
+package com.example.musikt
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -19,9 +19,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.offlinemusic.ui.App
-import com.example.offlinemusic.ui.MusicTheme
-import com.example.offlinemusic.ui.PermissionScreen
+import com.example.musikt.ui.App
+import com.example.musikt.ui.MusicTheme
+import com.example.musikt.ui.PermissionScreen
 import androidx.media3.common.util.UnstableApi
 
 @UnstableApi

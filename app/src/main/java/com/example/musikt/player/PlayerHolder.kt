@@ -1,4 +1,4 @@
-package com.example.offlinemusic.player
+package com.example.musikt.player
 
 import android.content.Context
 import androidx.media3.common.AudioAttributes

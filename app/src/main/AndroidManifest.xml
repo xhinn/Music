@@ -11,9 +11,11 @@
 
     <application
         android:allowBackup="true"
-        android:label="Musik Offline"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Musikt"
         android:supportsRtl="true"
-        android:theme="@style/Theme.OfflineMusic">
+        android:theme="@style/Theme.Musikt">
 
         <activity
             android:name=".MainActivity"

@@ -1,6 +1,7 @@
-package com.example.offlinemusic.ui
+package com.example.musikt.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
@@ -13,12 +14,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -34,8 +36,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.offlinemusic.MusicViewModel
-import com.example.offlinemusic.data.SongGroup
+import com.example.musikt.MusicViewModel
+import com.example.musikt.data.SongGroup
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.media3.common.util.UnstableApi
 
 @UnstableApi
@@ -44,27 +48,44 @@ fun App(vm: MusicViewModel) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var showPlayer by rememberSaveable { mutableStateOf(false) }
     var group by remember { mutableStateOf<SongGroup?>(null) }
-    val ui by vm.ui.collectAsStateWithLifecycle()
+    // Hanya berubah saat lagu / status putar berganti (bukan tiap 500 ms saat posisi bergerak),
+    // sehingga daftar lagu tidak ikut tergambar ulang terus-menerus.
+    val nowPlaying by remember(vm) {
+        vm.ui.map { NowPlaying(it.song?.id, it.isPlaying, it.song?.seed) }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(NowPlaying())
+    val tint by animateColorAsState(
+        nowPlaying.seed?.let { coverColors(it).first } ?: Accent, label = "bgTint",
+    )
 
-    Box(Modifier.fillMaxSize()) {
-        AppBackground {
-            when (tab) {
-                0 -> HomeScreen(vm, onScan = vm::reload)
-                1 -> LibraryScreen(vm, onScan = vm::reload, onOpenGroup = { group = it })
-                else -> SearchScreen(vm, onOpenGroup = { group = it })
+    CompositionLocalProvider(LocalNowPlaying provides nowPlaying) {
+        Box(Modifier.fillMaxSize()) {
+            AppBackground(tint = tint) {
+                when (tab) {
+                    0 -> HomeScreen(vm, onScan = vm::reload)
+                    1 -> LibraryScreen(vm, onScan = vm::reload, onOpenGroup = { group = it })
+                    else -> SearchScreen(vm, onOpenGroup = { group = it })
+                }
+            }
+            group?.let { g -> DetailScreen(vm, g, onBack = { group = null }) }
+            Dock(vm, tab, onSelect = { tab = it; group = null }, onOpenPlayer = { showPlayer = true }, Modifier.align(Alignment.BottomCenter))
+            AnimatedVisibility(showPlayer, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
+                NowPlayingScreen(vm, onClose = { showPlayer = false })
             }
         }
-        group?.let { g -> DetailScreen(vm, g, onBack = { group = null }) }
-        Column(
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (ui.song != null) MiniPlayer(ui, onOpen = { showPlayer = true }, onToggle = vm::togglePlay, onNext = vm::next)
-            FloatingBar(tab, onSelect = { tab = it; group = null })
-        }
-        AnimatedVisibility(showPlayer, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
-            NowPlayingScreen(vm, onClose = { showPlayer = false })
-        }
+    }
+}
+
+/** Mini player + tab bar di atas gradien pudar, supaya daftar yang di-scroll tidak menimpa teks bar. */
+@UnstableApi
+@Composable
+private fun Dock(vm: MusicViewModel, tab: Int, onSelect: (Int) -> Unit, onOpenPlayer: () -> Unit, modifier: Modifier) {
+    val ui by vm.ui.collectAsStateWithLifecycle()
+    Column(
+        modifier.fillMaxWidth().dockScrim().padding(top = 36.dp).navigationBarsPadding().padding(bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (ui.song != null) MiniPlayer(ui, onOpen = onOpenPlayer, onToggle = vm::togglePlay, onNext = vm::next)
+        FloatingBar(tab, onSelect)
     }
 }
 
@@ -76,7 +97,7 @@ fun PermissionScreen(onGrant: () -> Unit) {
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(Modifier.size(96.dp).clip(CircleShape).background(Accent), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.MusicNote, null, Modifier.size(48.dp), tint = Color.White)
+                Icon(Icons.Rounded.MusicNote, null, Modifier.size(48.dp), tint = Color.White)
             }
             Text("Izinkan akses musik", Modifier.padding(top = 28.dp), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
             Text(
@@ -88,7 +109,7 @@ fun PermissionScreen(onGrant: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.White),
             ) { Text("Beri Izin", fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
             Text(
-                "Jika dialog tidak muncul, aktifkan izin di Pengaturan > Aplikasi > Musik Offline.",
+                "Jika dialog tidak muncul, aktifkan izin di Pengaturan > Aplikasi > Musikt.",
                 Modifier.padding(top = 16.dp), color = TextSecondary, fontSize = 12.sp, textAlign = TextAlign.Center,
             )
         }

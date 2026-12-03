@@ -1,4 +1,4 @@
-package com.example.offlinemusic.ui
+package com.example.musikt.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,10 +29,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.offlinemusic.MusicViewModel
-import com.example.offlinemusic.data.GroupKind
-import com.example.offlinemusic.data.Song
-import com.example.offlinemusic.data.SongGroup
+import com.example.musikt.MusicViewModel
+import com.example.musikt.data.GroupKind
+import com.example.musikt.data.Song
+import com.example.musikt.data.SongGroup
 import kotlinx.coroutines.launch
 import androidx.media3.common.util.UnstableApi
 
@@ -55,7 +55,7 @@ fun LibraryScreen(vm: MusicViewModel, onScan: () -> Unit, onOpenGroup: (SongGrou
             state = state,
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 200.dp),
         ) {
-            item { ScreenHeader("${songs.size} lagu", "Pustaka", Icons.Filled.Refresh, onScan) }
+            item { ScreenHeader("${songs.size} lagu", "Pustaka", Icons.Rounded.Refresh, onScan) }
             item {
                 Column(Modifier.padding(bottom = 14.dp)) {
                     Segmented(listOf("Lagu", "Album", "Artis", "Folder"), tab) { tab = it }
@@ -82,11 +82,11 @@ fun LibraryScreen(vm: MusicViewModel, onScan: () -> Unit, onOpenGroup: (SongGrou
             }
         }
         if (tab == 0 && sorted.isNotEmpty()) {
-            Column(Modifier.align(Alignment.TopEnd).padding(top = 230.dp, end = 4.dp)) {
+            Column(Modifier.align(Alignment.CenterEnd).padding(end = 2.dp, bottom = 190.dp)) {
                 (('A'..'Z') + '#').forEach { letter ->
                     Text(
                         letter.toString(), color = AccentSoft, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp).clickable {
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 0.5.dp).clickable {
                             val idx = sorted.indexOfFirst { initial(it.title) == letter }
                             if (idx >= 0) scope.launch { state.animateScrollToItem(idx + 3) }
                         },

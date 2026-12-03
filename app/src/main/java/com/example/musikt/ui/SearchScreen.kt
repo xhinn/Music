@@ -1,4 +1,4 @@
-package com.example.offlinemusic.ui
+package com.example.musikt.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,9 +23,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,10 +47,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.offlinemusic.MusicViewModel
-import com.example.offlinemusic.data.GroupKind
-import com.example.offlinemusic.data.Song
-import com.example.offlinemusic.data.SongGroup
+import com.example.musikt.MusicViewModel
+import com.example.musikt.data.GroupKind
+import com.example.musikt.data.Song
+import com.example.musikt.data.SongGroup
 import androidx.media3.common.util.UnstableApi
 
 private typealias Entry = Map.Entry<String, List<Song>>
@@ -151,14 +151,14 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
                 Modifier.fillMaxWidth().height(50.dp).glass(CircleShape).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.Search, null, tint = TextSecondary)
+                Icon(Icons.Rounded.Search, null, tint = TextSecondary)
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) {
                     if (value.isEmpty()) Text("Cari di perangkat", color = TextSecondary, fontSize = 17.sp)
                     inner()
                 }
                 if (value.isNotEmpty()) {
-                    Icon(Icons.Filled.Close, "Hapus", Modifier.size(20.dp).clickable { onChange("") }, tint = TextSecondary)
+                    Icon(Icons.Rounded.Close, "Hapus", Modifier.size(20.dp).clickable { onChange("") }, tint = TextSecondary)
                 }
             }
         },
@@ -171,7 +171,7 @@ private fun FolderCard(name: String, count: Int, modifier: Modifier, onClick: ()
         modifier.height(92.dp).glass(RoundedCornerShape(22.dp)).clickable(onClick = onClick).padding(14.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Icon(Icons.Filled.Folder, null, tint = AccentSoft)
+        Icon(Icons.Rounded.Folder, null, tint = AccentSoft)
         Column {
             Text(name, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text("$count lagu", fontSize = 13.sp, color = TextSecondary)

@@ -5,10 +5,10 @@ plugins {
 }
 
 android {
-    namespace = "com.example.offlinemusic"
+    namespace = "com.example.musikt"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.example.offlinemusic"
+        applicationId = "com.example.musikt"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

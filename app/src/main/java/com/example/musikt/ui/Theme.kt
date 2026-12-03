@@ -1,4 +1,4 @@
-package com.example.offlinemusic.ui
+package com.example.musikt.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,6 +26,8 @@ val AccentSoft = Color(0xFFFF5A7D)
 val TextSecondary = Color(0xFFA1A1AC)
 val GlassFill = Color(0x17FFFFFF)
 val GlassStroke = Color(0x24FFFFFF)
+val Surface1 = Color(0xFF16161C)
+val Surface2 = Color(0xFF1E1E26)
 
 @Composable
 fun MusicTheme(content: @Composable () -> Unit) {
@@ -43,8 +45,12 @@ fun MusicTheme(content: @Composable () -> Unit) {
 fun Modifier.glass(shape: Shape = RoundedCornerShape(24.dp)): Modifier =
     this.clip(shape).background(GlassFill).border(1.dp, GlassStroke, shape)
 
+/** Permukaan padat (tidak tembus pandang) untuk bar bawah, supaya konten di belakangnya tidak terlihat. */
+fun Modifier.solid(shape: Shape = RoundedCornerShape(24.dp), color: Color = Surface2): Modifier =
+    this.clip(shape).background(color).border(1.dp, GlassStroke, shape)
+
 @Composable
-fun AppBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+fun AppBackground(modifier: Modifier = Modifier, tint: Color = Accent, content: @Composable BoxScope.() -> Unit) {
     Box(
         modifier
             .fillMaxSize()
@@ -52,13 +58,13 @@ fun AppBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.(
             .drawBehind {
                 drawRect(
                     Brush.radialGradient(
-                        listOf(Accent.copy(alpha = .30f), Color.Transparent),
+                        listOf(tint.copy(alpha = .34f), Color.Transparent),
                         center = Offset(size.width * .15f, 0f), radius = size.width,
                     ),
                 )
                 drawRect(
                     Brush.radialGradient(
-                        listOf(Color(0xFF5E5CE6).copy(alpha = .28f), Color.Transparent),
+                        listOf(Color(0xFF5E5CE6).copy(alpha = .20f), Color.Transparent),
                         center = Offset(size.width, 0f), radius = size.width * .9f,
                     ),
                 )

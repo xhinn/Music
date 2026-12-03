@@ -1,4 +1,4 @@
-package com.example.offlinemusic.data
+package com.example.musikt.data
 
 import android.content.Context
 

@@ -1,4 +1,4 @@
-package com.example.offlinemusic.data
+package com.example.musikt.data
 
 import android.content.Context
 import android.provider.MediaStore.Audio.Media
@@ -31,8 +31,8 @@ class MediaRepository(private val context: Context) {
                 out.add(
                     Song(
                         id = c.getLong(iId),
-                        title = c.getString(iTitle) ?: "Tanpa judul",
-                        artist = c.getString(iArtist)?.takeUnless { it == "<unknown>" } ?: "Artis tidak dikenal",
+                        title = cleanTitle(c.getString(iTitle) ?: "Tanpa judul"),
+                        artist = c.getString(iArtist)?.takeUnless { it == "<unknown>" } ?: Song.UNKNOWN_ARTIST,
                         album = c.getString(iAlbum)?.takeUnless { it == "<unknown>" } ?: "Album tidak dikenal",
                         albumId = c.getLong(iAlbumId),
                         durationMs = c.getLong(iDur),

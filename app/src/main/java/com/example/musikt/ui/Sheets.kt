@@ -1,4 +1,4 @@
-package com.example.offlinemusic.ui
+package com.example.musikt.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,13 +34,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.offlinemusic.MusicViewModel
+import com.example.musikt.MusicViewModel
 import androidx.media3.common.util.UnstableApi
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SheetHost(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF1C1C22), contentColor = Color.White) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Surface2, contentColor = Color.White) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
             Text(title, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(bottom = 12.dp))
             content()
@@ -123,7 +123,7 @@ fun QueueSheet(vm: MusicViewModel, onDismiss: () -> Unit) {
                     Modifier.fillMaxWidth().clickable { vm.jumpTo(i) }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Cover(s, s.album, 10.dp, Modifier.size(44.dp))
+                    Cover(s, s.seed, 10.dp, Modifier.size(44.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(s.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (current) AccentSoft else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)

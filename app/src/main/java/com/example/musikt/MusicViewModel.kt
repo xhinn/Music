@@ -1,4 +1,4 @@
-package com.example.offlinemusic
+package com.example.musikt
 
 import android.app.Application
 import android.content.ComponentName
@@ -10,15 +10,14 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
-import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
-import com.example.offlinemusic.data.LocalStore
-import com.example.offlinemusic.data.MediaRepository
-import com.example.offlinemusic.data.Song
-import com.example.offlinemusic.player.MusicService
-import com.example.offlinemusic.player.PlayerHolder
+import com.example.musikt.data.LocalStore
+import com.example.musikt.data.MediaRepository
+import com.example.musikt.data.Song
+import com.example.musikt.player.MusicService
+import com.example.musikt.player.PlayerHolder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import androidx.media3.common.util.UnstableApi
 
 data class PlayerUi(
     val song: Song? = null,
@@ -151,6 +151,8 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     fun togglePlay() {
         if (player.isPlaying) player.pause() else {
             if (player.playbackState == Player.STATE_IDLE) player.prepare()
+            // Setelah lagu terakhir selesai, play() saja tidak melakukan apa-apa: ulang dari awal antrean.
+            if (player.playbackState == Player.STATE_ENDED) player.seekToDefaultPosition(player.currentMediaItemIndex.coerceAtLeast(0))
             player.play()
         }
     }

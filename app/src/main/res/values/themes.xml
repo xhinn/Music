@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.OfflineMusic" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.Musikt" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#FF08080B</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
