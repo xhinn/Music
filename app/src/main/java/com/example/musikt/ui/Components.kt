@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.musikt.data.ArtLoader
 import com.example.musikt.data.Song
+import com.example.musikt.data.formatSize
 
 private val CoverPalette = listOf(
     0xFFFF6B8A to 0xFFB3123F, 0xFF7A72FF to 0xFF2A1F8F, 0xFF2DE08A to 0xFF0A7A5A,
