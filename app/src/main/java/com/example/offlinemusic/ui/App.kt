@@ -36,7 +36,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.offlinemusic.MusicViewModel
 import com.example.offlinemusic.data.SongGroup
+import androidx.media3.common.util.UnstableApi
 
+@UnstableApi
 @Composable
 fun App(vm: MusicViewModel) {
     var tab by rememberSaveable { mutableIntStateOf(0) }

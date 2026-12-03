@@ -22,6 +22,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.offlinemusic.ui.App
 import com.example.offlinemusic.ui.MusicTheme
 import com.example.offlinemusic.ui.PermissionScreen
+import androidx.media3.common.util.UnstableApi
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,6 +35,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@UnstableApi
 @Composable
 private fun Root() {
     val ctx = LocalContext.current

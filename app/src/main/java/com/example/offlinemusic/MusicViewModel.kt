@@ -51,6 +51,7 @@ data class EqUi(
     val maxLevel: Int = 0,
 )
 
+@UnstableApi
 class MusicViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = MediaRepository(app)
     private val store = LocalStore(app)
@@ -79,7 +80,6 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     private var eqObj: Equalizer? = null
     private var sleepJob: Job? = null
 
-    @UnstableApi
     init {
         player.addListener(object : Player.Listener {
             override fun onEvents(p: Player, events: Player.Events) = refresh()
@@ -88,7 +88,6 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
                 store.lastId = id
                 if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) bump(id)
             }
-            @UnstableApi
             override fun onAudioSessionIdChanged(audioSessionId: Int) = attachEq(audioSessionId)
         })
         attachEq(player.audioSessionId)
@@ -204,7 +203,6 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     fun cancelSleep() { sleepJob?.cancel(); _sleep.value = null }
 
     // ---------- Equalizer ----------
-    @UnstableApi
     private fun attachEq(session: Int) {
         eqObj?.release()
         eqObj = null

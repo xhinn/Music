@@ -51,9 +51,11 @@ import com.example.offlinemusic.MusicViewModel
 import com.example.offlinemusic.data.GroupKind
 import com.example.offlinemusic.data.Song
 import com.example.offlinemusic.data.SongGroup
+import androidx.media3.common.util.UnstableApi
 
 private typealias Entry = Map.Entry<String, List<Song>>
 
+@UnstableApi
 @Composable
 fun SearchScreen(vm: MusicViewModel, onOpenGroup: (SongGroup) -> Unit) {
     val songs by vm.songs.collectAsStateWithLifecycle()

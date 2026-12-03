@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.offlinemusic.MusicViewModel
+import androidx.media3.common.util.UnstableApi
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +48,7 @@ private fun SheetHost(title: String, onDismiss: () -> Unit, content: @Composable
     }
 }
 
+@UnstableApi
 @Composable
 fun EqualizerSheet(vm: MusicViewModel, onDismiss: () -> Unit) {
     val eq by vm.eq.collectAsStateWithLifecycle()
@@ -86,6 +88,7 @@ fun EqualizerSheet(vm: MusicViewModel, onDismiss: () -> Unit) {
     }
 }
 
+@UnstableApi
 @Composable
 fun SleepSheet(vm: MusicViewModel, onDismiss: () -> Unit) {
     val left by vm.sleepLeftMs.collectAsStateWithLifecycle()
@@ -108,6 +111,7 @@ fun SleepSheet(vm: MusicViewModel, onDismiss: () -> Unit) {
     }
 }
 
+@UnstableApi
 @Composable
 fun QueueSheet(vm: MusicViewModel, onDismiss: () -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()

@@ -62,9 +62,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import com.example.offlinemusic.MusicViewModel
+import androidx.media3.common.util.UnstableApi
 
 private val Grey = Color(0xFF9A9AB8)
 
+@UnstableApi
 @Composable
 fun NowPlayingScreen(vm: MusicViewModel, onClose: () -> Unit) {
     BackHandler(onBack = onClose)

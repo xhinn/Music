@@ -41,8 +41,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.offlinemusic.MusicViewModel
 import com.example.offlinemusic.data.GroupKind
 import com.example.offlinemusic.data.SongGroup
+import androidx.media3.common.util.UnstableApi
 
 /** Daftar lagu dalam satu album / artis / folder. */
+@UnstableApi
 @Composable
 fun DetailScreen(vm: MusicViewModel, group: SongGroup, onBack: () -> Unit) {
     BackHandler(onBack = onBack)

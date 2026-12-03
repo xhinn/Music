@@ -34,9 +34,11 @@ import com.example.offlinemusic.data.GroupKind
 import com.example.offlinemusic.data.Song
 import com.example.offlinemusic.data.SongGroup
 import kotlinx.coroutines.launch
+import androidx.media3.common.util.UnstableApi
 
 private fun initial(t: String): Char = t.firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'Z' } ?: '#'
 
+@UnstableApi
 @Composable
 fun LibraryScreen(vm: MusicViewModel, onScan: () -> Unit, onOpenGroup: (SongGroup) -> Unit) {
     val songs by vm.songs.collectAsStateWithLifecycle()

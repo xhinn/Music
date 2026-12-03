@@ -40,7 +40,9 @@ import com.example.offlinemusic.MusicViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.media3.common.util.UnstableApi
 
+@UnstableApi
 @Composable
 fun HomeScreen(vm: MusicViewModel, onScan: () -> Unit) {
     val songs by vm.songs.collectAsStateWithLifecycle()
