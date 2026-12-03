@@ -1,0 +1,94 @@
+package com.example.offlinemusic.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.offlinemusic.MusicViewModel
+import com.example.offlinemusic.data.SongGroup
+
+@Composable
+fun App(vm: MusicViewModel) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var showPlayer by rememberSaveable { mutableStateOf(false) }
+    var group by remember { mutableStateOf<SongGroup?>(null) }
+    val ui by vm.ui.collectAsStateWithLifecycle()
+
+    Box(Modifier.fillMaxSize()) {
+        AppBackground {
+            when (tab) {
+                0 -> HomeScreen(vm, onScan = vm::reload)
+                1 -> LibraryScreen(vm, onScan = vm::reload, onOpenGroup = { group = it })
+                else -> SearchScreen(vm, onOpenGroup = { group = it })
+            }
+        }
+        group?.let { g -> DetailScreen(vm, g, onBack = { group = null }) }
+        Column(
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (ui.song != null) MiniPlayer(ui, onOpen = { showPlayer = true }, onToggle = vm::togglePlay, onNext = vm::next)
+            FloatingBar(tab, onSelect = { tab = it; group = null })
+        }
+        AnimatedVisibility(showPlayer, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
+            NowPlayingScreen(vm, onClose = { showPlayer = false })
+        }
+    }
+}
+
+@Composable
+fun PermissionScreen(onGrant: () -> Unit) {
+    AppBackground {
+        Column(
+            Modifier.fillMaxSize().padding(32.dp),
+            verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.size(96.dp).clip(CircleShape).background(Accent), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.MusicNote, null, Modifier.size(48.dp), tint = Color.White)
+            }
+            Text("Izinkan akses musik", Modifier.padding(top = 28.dp), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+            Text(
+                "Aplikasi perlu membaca file musik di HP kamu. Semua tetap offline dan tidak ada data yang dikirim ke mana pun.",
+                Modifier.padding(top = 10.dp), color = TextSecondary, fontSize = 15.sp, textAlign = TextAlign.Center,
+            )
+            Button(
+                onGrant, Modifier.padding(top = 28.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.White),
+            ) { Text("Beri Izin", fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
+            Text(
+                "Jika dialog tidak muncul, aktifkan izin di Pengaturan > Aplikasi > Musik Offline.",
+                Modifier.padding(top = 16.dp), color = TextSecondary, fontSize = 12.sp, textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
