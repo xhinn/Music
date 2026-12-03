@@ -30,7 +30,14 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("debug")
         }
-        release { isMinifyEnabled = false }
+        release {
+            // R8 aktif: pangkas kode + hapus resource tak terpakai, lalu tandatangani
+            // pakai keystore debug tetap supaya APK rilis bisa dipasang/diperbarui.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
